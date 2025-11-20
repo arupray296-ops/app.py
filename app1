@@ -1,0 +1,104 @@
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Streamlit configs
+st.set_page_config(page_title="Titanic EDA", layout="wide")
+sns.set_style("whitegrid")
+
+# Title
+st.title("🚢 Titanic Dataset EDA (Cells 1–10)")
+
+# File upload
+uploaded_file = st.file_uploader("Upload titanic.csv file", type=["csv"])
+
+if uploaded_file is not None:
+
+    # -----------------------------
+    # CELL 1: Load dataset
+    # -----------------------------
+    df = pd.read_csv(uploaded_file)
+    st.subheader("📌 Cell 1: Dataset Loaded")
+    st.write(df.head())
+
+    # -----------------------------
+    # CELL 2: Info Summary
+    # -----------------------------
+    st.subheader("📌 Cell 2: Dataset Information")
+    buffer = []
+    df.info(buf=buffer)
+    info_str = "\n".join(buffer)
+    st.text(info_str)
+
+    # -----------------------------
+    # CELL 3: Describe
+    # -----------------------------
+    st.subheader("📌 Cell 3: Statistical Summary")
+    st.write(df.describe(include="all"))
+
+    # -----------------------------
+    # CELL 4: Q1 — Total rows & columns
+    # -----------------------------
+    st.subheader("📌 Q1: Total Rows & Columns")
+    rows, cols = df.shape
+    st.write(f"**Rows:** {rows}  |  **Columns:** {cols}")
+
+    # -----------------------------
+    # CELL 5: Q2 — Survived count
+    # -----------------------------
+    st.subheader("📌 Q2: Survived vs Not Survived")
+    st.write(df['Survived'].value_counts())
+
+    fig1, ax1 = plt.subplots()
+    df['Survived'].value_counts().plot(kind='bar', ax=ax1)
+    ax1.set_title("Survived Count")
+    st.pyplot(fig1)
+
+    # -----------------------------
+    # CELL 6: Q3 — Male vs Female
+    # -----------------------------
+    st.subheader("📌 Q3: Male vs Female Count")
+    st.write(df['Sex'].value_counts())
+
+    fig2, ax2 = plt.subplots()
+    df['Sex'].value_counts().plot(kind='bar', ax=ax2)
+    ax2.set_title("Male vs Female")
+    st.pyplot(fig2)
+
+    # -----------------------------
+    # CELL 7: Q4 — Age stats
+    # -----------------------------
+    st.subheader("📌 Q4: Age Statistics (Mean, Min, Max)")
+    st.write(df['Age'].agg(['mean','min','max']))
+
+    # -----------------------------
+    # CELL 8: Q5 — Missing Age
+    # -----------------------------
+    st.subheader("📌 Q5: Missing Values in Age")
+    st.write(f"Missing Age values: {df['Age'].isna().sum()}")
+
+    # -----------------------------
+    # CELL 9: Q6 — Survival rate by gender
+    # -----------------------------
+    st.subheader("📌 Q6: Survival Rate by Gender")
+    st.write(df.groupby('Sex')['Survived'].mean())
+
+    fig3, ax3 = plt.subplots()
+    sns.barplot(x='Sex', y='Survived', data=df, ax=ax3)
+    ax3.set_title("Survival Rate by Sex")
+    st.pyplot(fig3)
+
+    # -----------------------------
+    # CELL 10: Q7 — Survival rate by Class
+    # -----------------------------
+    st.subheader("📌 Q7: Survival Rate by Passenger Class")
+    st.write(df.groupby('Pclass')['Survived'].mean())
+
+    fig4, ax4 = plt.subplots()
+    sns.barplot(x='Pclass', y='Survived', data=df, ax=ax4)
+    ax4.set_title("Survival Rate by Class")
+    st.pyplot(fig4)
+
+else:
+    st.info("⬆ Please upload the `titanic.csv` file to begin.")
